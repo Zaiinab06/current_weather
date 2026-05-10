@@ -1,7 +1,8 @@
+import 'package:current_weather/screens/location_screen.dart';
 import 'package:current_weather/services/location.dart';
+import 'package:current_weather/services/networking.dart';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 const apiKey = '98f9535010b6af679485db54ec173d59';
 
@@ -17,41 +18,38 @@ class _LoadingScreenState extends State<LoadingScreen> {
   void initState() {
     // TODO: implement initState
     super.initState();
-    getLocation();
+    getLocationData();
   }
 
-  void getLocation() async {
+  void getLocationData() async {
     Location location = Location();
     await location.getCurrentLocation();
     latitude = (location.latitude);
     longitude = location.longitude;
-    getData();
-  }
-
-  void getData() async {
-    http.Response response = await http.get(
-      Uri.parse(
-        'https://api.openweathermap.org/data/2.5/weather?lat=$latitude&lon=$longitude&appid=$apiKey',
+    NetworkHelper networkHelper = NetworkHelper(
+      'https://api.openweathermap.org/data/2.5/weather?lat=$latitude&lon=$longitude&appid=$apiKey',
+    );
+    var weatherData = await networkHelper.getData();
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) {
+          return LocationScreen();
+        },
       ),
     );
-
-    if (response.statusCode == 200) {
-      var data = (response.body);
-      print(data);
-      var decodedData = jsonDecode(data);
-      double temperature = decodedData['main']['temp'];
-      print(temperature);
-      String condition = decodedData['weather'][0]['main'];
-      print(condition);
-      String cityName = decodedData['name'];
-      print(cityName);
-    } else {
-      print(response.statusCode);
-    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(backgroundColor: Colors.amber);
+    return Scaffold(
+      body: Center(child: SpinKitRing(color: Colors.white, size: 100)),
+    );
   }
 }
+// double temperature = decodedData['main']['temp'];
+//       print(temperature);
+//       String condition = decodedData['weather'][0]['main'];
+//       print(condition);
+//       String cityName = decodedData['name'];
+//       print(cityName);
