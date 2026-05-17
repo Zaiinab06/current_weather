@@ -34,7 +34,7 @@ class _LoadingScreenState extends State<LoadingScreen> {
       context,
       MaterialPageRoute(
         builder: (context) {
-          return LocationScreen();
+          return LocationScreen(loctionWeather:weatherData ,);
         },
       ),
     );
@@ -47,9 +47,3 @@ class _LoadingScreenState extends State<LoadingScreen> {
     );
   }
 }
-// double temperature = decodedData['main']['temp'];
-//       print(temperature);
-//       String condition = decodedData['weather'][0]['main'];
-//       print(condition);
-//       String cityName = decodedData['name'];
-//       print(cityName);
