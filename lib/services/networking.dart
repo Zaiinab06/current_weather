@@ -9,7 +9,7 @@ class NetworkHelper {
 
     if (response.statusCode == 200) {
       var data = (response.body);
-      print(data);
+
       return jsonDecode(data);
     } else {
       print(response.statusCode);

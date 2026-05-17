@@ -11,20 +11,21 @@ class LocationScreen extends StatefulWidget {
 }
 
 class _LocationScreenState extends State<LocationScreen> {
-  double? temperature;
-  int? condition;
+  int? temperature;
+  String? condition;
   String? cityName;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    print(widget.loctionWeather);
+    updateUI(widget.loctionWeather);
   }
   void updateUI(dynamic weatherData){
-temperature = weatherData['main']['temp'];
+double temp = weatherData['main']['temp'];
+temperature=temp.toInt();
 print(temperature);
-condition = weatherData['weather'][0]['id'];
+condition = weatherData['weather'][0]['main'];
 print(condition);
 cityName = weatherData['name'];
 print(cityName);
@@ -64,15 +65,15 @@ print(cityName);
                 padding: EdgeInsets.only(left: 15.0),
                 child: Column(
                   children: <Widget>[
-                    Text('32°', style: kTempTextStyle),
-                    Text('Sunny', style: kConditionTextStyle),
+                    Text('$temperature°', style: kTempTextStyle),
+                    Text('$condition', style: kConditionTextStyle),
                   ],
                 ),
               ),
               Padding(
                 padding: EdgeInsets.only(right: 15.0),
                 child: Text(
-                  "It's ice cream time in Gujrat",
+                  "It's ice cream time in $cityName",
                   textAlign: TextAlign.right,
                   style: kMessageTextStyle,
                 ),
