@@ -12,7 +12,7 @@ class LocationScreen extends StatefulWidget {
 
 class _LocationScreenState extends State<LocationScreen> {
   int? temperature;
-  String? condition;
+  int? condition;
   String? cityName;
 
   @override
@@ -25,7 +25,7 @@ class _LocationScreenState extends State<LocationScreen> {
 double temp = weatherData['main']['temp'];
 temperature=temp.toInt();
 print(temperature);
-condition = weatherData['weather'][0]['main'];
+condition = weatherData['weather'][0]['id'];
 print(condition);
 cityName = weatherData['name'];
 print(cityName);
@@ -65,7 +65,7 @@ print(cityName);
                 padding: EdgeInsets.only(left: 15.0),
                 child: Column(
                   children: <Widget>[
-                    Text('$temperature°', style: kTempTextStyle),
+                    Text('$temperature° \u2600', style: kTempTextStyle),
                     Text('$condition', style: kConditionTextStyle),
                   ],
                 ),
@@ -73,7 +73,7 @@ print(cityName);
               Padding(
                 padding: EdgeInsets.only(right: 15.0),
                 child: Text(
-                  "It's ice cream time in $cityName",
+                  "It's \u{1F366} time in $cityName",
                   textAlign: TextAlign.right,
                   style: kMessageTextStyle,
                 ),
