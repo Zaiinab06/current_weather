@@ -21,14 +21,15 @@ class _LocationScreenState extends State<LocationScreen> {
     super.initState();
     updateUI(widget.loctionWeather);
   }
-  void updateUI(dynamic weatherData){
-double temp = weatherData['main']['temp'];
-temperature=temp.toInt();
-print(temperature);
-condition = weatherData['weather'][0]['id'];
-print(condition);
-cityName = weatherData['name'];
-print(cityName);
+
+  void updateUI(dynamic weatherData) {
+    double temp = weatherData['main']['temp'];
+    temperature = temp.toInt();
+    print(temperature);
+    condition = weatherData['weather'][0]['id'];
+    print(condition);
+    cityName = weatherData['name'];
+    print(cityName);
   }
 
   @override
@@ -37,7 +38,7 @@ print(cityName);
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('images/location_background.jpg'),
+            image: AssetImage('images/bg4.jpg'),
             fit: BoxFit.cover,
             colorFilter: ColorFilter.mode(Colors.white, BlendMode.dstATop),
           ),
@@ -84,5 +85,4 @@ print(cityName);
       ),
     );
   }
- }
-
+}
