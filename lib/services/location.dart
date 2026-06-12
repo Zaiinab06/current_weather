@@ -3,42 +3,48 @@ import 'package:geolocator/geolocator.dart';
 class Location {
   double? latitude;
   double? longitude;
-  Future<void> getCurrentLocation() async {
+
+  // Ab yeh method String return karega agar koi error hua
+  Future<String?> getCurrentLocation() async {
     bool serviceEnabled;
     LocationPermission permission;
+
+    // 1. Check karein agar GPS device se turned off hai
     serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      print('Location services are disabled.');
-      return;
+      return 'Please turn on your location services/GPS.';
     }
+
+    // 2. Check karein agar permission denied hai
     permission = await Geolocator.checkPermission();
     if (permission == LocationPermission.denied) {
       permission = await Geolocator.requestPermission();
       if (permission == LocationPermission.denied) {
-        print('Location permissions are denied');
-        return;
+        return 'Location permissions are denied.';
       }
     }
+
     if (permission == LocationPermission.deniedForever) {
-      print(
-        'Location permissions are permanently denied, we cannot request permissions.',
-      );
-      return;
+      return 'Location permissions are permanently denied. Please enable them from settings.';
     }
+
     try {
-      final LocationSettings locationSettings = LocationSettings(
-        accuracy: LocationAccuracy.high,
+      LocationSettings locationSettings = const LocationSettings(
+        accuracy: LocationAccuracy.low,
         distanceFilter: 100,
       );
 
       Position position = await Geolocator.getCurrentPosition(
         locationSettings: locationSettings,
       );
+
       latitude = position.latitude;
       longitude = position.longitude;
       print(position);
+      return null; // Koi error nahi hai
     } catch (e) {
       print(e);
+      return 'Something went wrong while fetching location.';
     }
   }
 }

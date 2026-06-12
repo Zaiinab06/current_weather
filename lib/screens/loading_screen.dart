@@ -1,10 +1,8 @@
-import 'package:current_weather/screens/location_screen.dart';
-import 'package:current_weather/services/location.dart';
-import 'package:current_weather/services/networking.dart';
+import '../models/weather_model.dart'; // <-- Relative import for Model
+import '../services/weather.dart'; // <-- Relative import for Weather Service
+import 'location_screen.dart'; // <-- Same folder mein hai to direct naam
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
-
-const apiKey = '98f9535010b6af679485db54ec173d59';
 
 class LoadingScreen extends StatefulWidget {
   @override
@@ -12,29 +10,29 @@ class LoadingScreen extends StatefulWidget {
 }
 
 class _LoadingScreenState extends State<LoadingScreen> {
-  double? latitude;
-  double? longitude;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     getLocationData();
   }
 
   void getLocationData() async {
-    Location location = Location();
-    await location.getCurrentLocation();
-    latitude = (location.latitude);
-    longitude = location.longitude;
-    NetworkHelper networkHelper = NetworkHelper(
-      'https://api.openweathermap.org/data/2.5/weather?lat=$latitude&lon=$longitude&appid=$apiKey&units=metric',
-    );
-    var weatherData = await networkHelper.getData();
+    WeatherModel weatherModel = WeatherModel();
+
+    // API aur Location fetch ho rahi hai
+    WeatherData? weatherData = await weatherModel.getLocationWeather();
+
+    // Guard Check
+    if (!mounted) return;
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) {
-          return LocationScreen(loctionWeather:weatherData ,);
+          return LocationScreen(
+            // FIX: Agar 'a' ka error hai to locationWeather (ya jo aapki screen mein hai) use karein
+            loctionWeather: weatherData,
+          );
         },
       ),
     );
@@ -42,8 +40,9 @@ class _LoadingScreenState extends State<LoadingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(child: SpinKitRing(color: Colors.white, size: 100)),
+    return const Scaffold(
+      backgroundColor: Colors.black,
+      body: Center(child: SpinKitRing(color: Colors.white, size: 100.0)),
     );
   }
 }

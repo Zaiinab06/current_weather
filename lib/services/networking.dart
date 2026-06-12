@@ -4,15 +4,17 @@ import 'dart:convert';
 class NetworkHelper {
   final String url;
   NetworkHelper(this.url);
-  Future getData() async {
+
+  // Iska return type hum ne Map kar diya taake model class isay samajh sake
+  Future<Map<String, dynamic>?> getData() async {
     http.Response response = await http.get(Uri.parse(url));
 
     if (response.statusCode == 200) {
-      var data = (response.body);
-
-      return jsonDecode(data);
+      String data = response.body;
+      return jsonDecode(data) as Map<String, dynamic>;
     } else {
       print(response.statusCode);
+      return null;
     }
   }
 }

@@ -1,10 +1,14 @@
-import 'dart:convert';
 import 'package:current_weather/utilities/constant.dart';
+import 'package:current_weather/screens/city_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:current_weather/services/weather.dart'; // WeatherModel ki file ka sahi import
+import 'package:current_weather/services/weather.dart';
+import 'package:current_weather/models/weather_model.dart';
+import 'package:lottie/lottie.dart'; // Lottie package import kiya
 
 class LocationScreen extends StatefulWidget {
-  final loctionWeather;
+  final WeatherData?
+  loctionWeather; // Loading screen ke spelling se match rakha hai
+
   LocationScreen({this.loctionWeather});
   @override
   _LocationScreenState createState() => _LocationScreenState();
@@ -21,10 +25,10 @@ class _LocationScreenState extends State<LocationScreen> {
   @override
   void initState() {
     super.initState();
-    updateUI(widget.loctionWeather);
+    updateUI(widget.loctionWeather); // Initial data load
   }
 
-  void updateUI(dynamic weatherData) {
+  void updateUI(WeatherData? weatherData) {
     setState(() {
       if (weatherData == null) {
         temperature = 0;
@@ -34,22 +38,20 @@ class _LocationScreenState extends State<LocationScreen> {
         return;
       }
 
-      var rawTemp = weatherData['main']['temp'];
-      if (rawTemp != null) {
-        double temp = rawTemp.toDouble();
-        // Agar Kelvin mein data hai toh Celsius mein badlein
-        if (temp > 100) {
-          temp = temp - 273.15;
-        }
-        temperature = temp.toInt();
-      } else {
+      // AGAR LOCATION OFF YA PERMISSION DENIED HUI TO YEH CHALEGA
+      if (weatherData.conditionCode == 999) {
         temperature = 0;
+        weatherIcon = '📍';
+        weatherMessage =
+            weatherData.cityName; // Is mein hamara custom error text hoga
+        cityName = 'Device';
+        return;
       }
 
-      int conditionCode = weatherData['weather'][0]['id'];
-      cityName = weatherData['name'];
-
-      weatherIcon = weather.getWeatherIcon(conditionCode);
+      // Normal execution agar data sahi salaamat mil jaye
+      temperature = weatherData.temperature;
+      cityName = weatherData.cityName;
+      weatherIcon = weather.getWeatherIcon(weatherData.conditionCode);
       weatherMessage = weather.getMessage(temperature);
     });
   }
@@ -58,7 +60,7 @@ class _LocationScreenState extends State<LocationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset:
-          false, // Keyboard khulne par bhi UI kharab nahi hoga
+          false, // Keyboard khulne par UI kharab nahi hoga
       body: Container(
         decoration: BoxDecoration(
           image: DecorationImage(
@@ -88,7 +90,11 @@ class _LocationScreenState extends State<LocationScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () async {
+                        // Current Location Refresh
+                        var weatherData = await weather.getLocationWeather();
+                        updateUI(weatherData);
+                      },
                       child: Icon(
                         Icons.near_me,
                         size: 50.0,
@@ -96,7 +102,20 @@ class _LocationScreenState extends State<LocationScreen> {
                       ),
                     ),
                     TextButton(
-                      onPressed: () {},
+                      onPressed: () async {
+                        // City Screen par jana aur text wapas lena
+                        var typedName = await Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) => CityScreen()),
+                        );
+                        if (typedName != null &&
+                            typedName.toString().isNotEmpty) {
+                          var weatherData = await weather.getCityWeather(
+                            typedName,
+                          );
+                          updateUI(weatherData);
+                        }
+                      },
                       child: Icon(
                         Icons.location_city,
                         size: 50.0,
@@ -107,13 +126,9 @@ class _LocationScreenState extends State<LocationScreen> {
                 ),
               ),
 
-              // 2. Temperature and Weather Icon (Top-Left Fixed & Smaller Font)
+              // 2. Temperature and Animated Weather Icon
               Padding(
-                padding: EdgeInsets.only(
-                  left: 35.0,
-                  top: 15.0,
-                  right: 35.0,
-                ), // Perfect margins
+                padding: EdgeInsets.only(left: 35.0, top: 15.0, right: 35.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.start,
@@ -127,25 +142,31 @@ class _LocationScreenState extends State<LocationScreen> {
                           '$temperature°',
                           style: kTempTextStyle.copyWith(
                             fontWeight: FontWeight.w800,
-                            fontSize:
-                                65.0, // <-- Font size 85 se chota karke 65 kar diya!
+                            fontSize: 65.0,
                           ),
                         ),
-                        SizedBox(width: 12.0),
-                        Text(
-                          '$weatherIcon',
-                          style: TextStyle(
-                            fontSize:
-                                45.0, // <-- Sun icon ka size bhi chota karke 45 kar diya!
-                          ),
-                        ),
+                        SizedBox(width: 20.0),
+                        // CONDITION CHECK: Agar data fail hua to icon, agar sahi chala to Lottie Animation!
+                        weatherIcon == '❌' || weatherIcon == '📍'
+                            ? Text(
+                                weatherIcon,
+                                style: TextStyle(fontSize: 45.0),
+                              )
+                            : SizedBox(
+                                width:
+                                    85.0, // Animation ka size control karne ke liye
+                                height: 85.0,
+                                child: Lottie.asset(
+                                  'assets/sunnyday.json',
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
                       ],
                     ),
                   ],
                 ),
               ),
 
-              // Spacer lagane se screen lock rahegi aur card neeche push ho jayega bina scroll ke
               Spacer(),
 
               // 3. Bottom Premium Glassmorphism Card for Message
@@ -162,7 +183,10 @@ class _LocationScreenState extends State<LocationScreen> {
                     ),
                   ),
                   child: Text(
-                    "$weatherMessage in $cityName",
+                    temperature == 0 &&
+                            (weatherIcon == '📍' || weatherIcon == '❌')
+                        ? weatherMessage
+                        : "$weatherMessage in $cityName",
                     textAlign: TextAlign.center,
                     style: kMessageTextStyle.copyWith(
                       fontSize: 24.0,
