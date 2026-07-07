@@ -19,20 +19,15 @@ class _LoadingScreenState extends State<LoadingScreen> {
   void getLocationData() async {
     WeatherModel weatherModel = WeatherModel();
 
-    // API aur Location fetch ho rahi hai
     WeatherData? weatherData = await weatherModel.getLocationWeather();
 
-    // Guard Check
     if (!mounted) return;
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) {
-          return LocationScreen(
-            // FIX: Agar 'a' ka error hai to locationWeather (ya jo aapki screen mein hai) use karein
-            loctionWeather: weatherData,
-          );
+          return LocationScreen(loctionWeather: weatherData);
         },
       ),
     );

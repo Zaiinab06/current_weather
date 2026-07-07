@@ -5,7 +5,6 @@ class NetworkHelper {
   final String url;
   NetworkHelper(this.url);
 
-  // Iska return type hum ne Map kar diya taake model class isay samajh sake
   Future<Map<String, dynamic>?> getData() async {
     http.Response response = await http.get(Uri.parse(url));
 
